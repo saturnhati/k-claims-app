@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Tieni allineato con CONTENT_SECURITY_POLICY in src/security.ts (senza frame-ancestors, non supportato da meta). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.notion.com; manifest-src 'self'; worker-src 'self'; form-action 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>K-Claims</title>
+  <meta name="description" content="K-Claims: a K-pop tracker for claims, albums, photocards and payments. Your data stays in Notion, in an installable PWA." />
+  <link rel="canonical" href="https://app.kclaims.saturnhati.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="K-Claims" />
+  <meta property="og:title" content="K-Claims — Your K-pop tracker" />
+  <meta property="og:description" content="Claims, albums, photocards and payments in one app. Your data stays in your Notion." />
+  <meta property="og:url" content="https://app.kclaims.saturnhati.com/" />
+  <meta property="og:image" content="https://app.kclaims.saturnhati.com/og-image.png?v=2" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="K-Claims — K-pop tracker with Notion" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="it_IT" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="K-Claims — Your K-pop tracker" />
+  <meta name="twitter:description" content="Claims, albums, photocards and payments. Data in your Notion, installable PWA." />
+  <meta name="twitter:image" content="https://app.kclaims.saturnhati.com/og-image.png?v=2" />
+  <meta name="theme-color" content="#050908" />
+  <meta name="kc-version" content="3.1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="K-Claims" />
+  <link rel="manifest" id="manifest-link" href="/manifest.webmanifest?v=2" />
+  <link rel="apple-touch-icon" id="apple-touch-icon" href="/icons/apple-touch-icon.png?v=2" />
+  <link rel="icon" id="favicon-64" type="image/png" sizes="64x64" href="/icons/favicon-64.png" />
+  <link rel="icon" id="favicon-32" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="icon" id="favicon-16" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="template.css" />
+  <script src="boot.js"></script>
+</head>
+<body>
+  <div class="auth-screen" id="auth-screen" hidden>
+    <div class="auth-card">
+      <div class="brand"><span class="brand-logo">♡</span> K-Claims</div>
+      <h2 id="auth-title" data-i18n="auth.login">Accedi</h2>
+      <form id="auth-form">
+        <div class="auth-field">
+          <label data-i18n="auth.password">Password</label>
+          <input type="password" id="auth-password" autocomplete="current-password" autofocus />
+        </div>
+        <div class="error" id="auth-error"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="auth-submit" data-i18n="auth.login">Accedi</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="auth-screen" id="public-setup" hidden>
+    <div class="auth-card setup-card">
+      <div class="brand"><span class="brand-logo">♡</span> K-Claims</div>
+      <h2 data-i18n="setup.title">Collega il tuo Notion</h2>
+      <p class="hint-text" data-i18n="setup.intro">K-Claims usa il tuo Notion come archivio. Nessun dato passa dai nostri server.</p>
+      <ol class="setup-steps">
+        <li><a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener" data-i18n="setup.stepIntegration">Crea una integrazione Notion e copia il token</a></li>
+        <li><a href="https://saturnhati.notion.site/K-Claims-Template-410dea377236813da116f1d054565bed" target="_blank" rel="noopener" data-i18n="setup.stepTemplate">Duplica il template K-Claims</a></li>
+        <li data-i18n="setup.stepShare">Condividi la pagina duplicata con l'integrazione</li>
+      </ol>
+      <div class="setup-note">
+        <p><strong data-i18n="setup.onceTitle">Setup una tantum</strong> <span data-i18n="setup.onceBody">dopo il collegamento non dovrai rifarlo.</span></p>
+        <p data-i18n="setup.deviceHint">Consigliato da computer, ma va bene anche da telefono. Quando sei dentro, trovi un QR in Impostazioni → Connessione Notion per sincronizzare il cellulare.</p>
+      </div>
+      <p class="hint-text"><a class="guide-link" href="guide.html" target="_blank" rel="noopener" data-i18n="setup.guide">Guida passo-passo con screenshot</a></p>
+      <form id="public-setup-form">
+        <div class="auth-field">
+          <label data-i18n="setup.name">Il tuo nome</label>
+          <input type="text" id="setup-name" autocomplete="nickname" maxlength="40" data-i18n-placeholder="setup.namePlaceholder" placeholder="Es. Satu" />
+        </div>
+        <div class="auth-field">
+          <label data-i18n="setup.token">Token integrazione</label>
+          <input type="password" id="setup-token" autocomplete="off" />
+        </div>
+        <div class="auth-field">
+          <label data-i18n="setup.page">URL pagina K-Claims</label>
+          <input type="text" id="setup-page" autocomplete="off" placeholder="https://www.notion.so/..." />
+        </div>
+        <div class="error" id="public-setup-error"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="public-setup-submit" data-i18n="setup.connect">Connetti Notion</button>
+      </form>
+      <p class="hint-text" data-i18n="setup.privacy">Il token resta su questo dispositivo. Puoi scollegarlo quando vuoi dalle impostazioni.</p>
+      <p class="hint-text"><a href="privacy.html" target="_blank" rel="noopener" data-i18n="setup.legal">Privacy e termini</a></p>
+    </div>
+  </div>
+
+  <div class="app-loader" id="app-loader" hidden role="status" aria-live="polite">
+    <div class="app-loader-card">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="app-loader-text" data-i18n="common.loading">Caricamento…</span>
+    </div>
+  </div>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" id="brand-home" role="button" tabindex="0" title="Dashboard">
+          <span class="brand-logo">♡</span>
+          <div>
+            <h1>K-Claims</h1>
+            <p class="subtitle">album · POB · merch</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="menu-wrap new-menu-wrap">
+            <button class="btn btn-primary" id="btn-new" data-i18n="header.new" aria-haspopup="menu" aria-expanded="false">+ Nuovo</button>
+            <div class="dropdown" id="new-menu" hidden>
+              <button class="dropdown-item" data-new="claim" data-i18n="new.claim">Claim</button>
+              <button class="dropdown-item" data-new="album" data-i18n="new.album">Album</button>
+              <button class="dropdown-item" data-new="photocard" data-i18n="new.photocard">Photocard</button>
+            </div>
+          </div>
+          <button class="btn btn-ghost icon-btn help-btn" id="btn-help" type="button" title="Guida" data-i18n-title="help.title" aria-label="Guida" data-i18n-aria="help.title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
+          <button class="btn btn-ghost icon-btn settings-btn" id="btn-settings" type="button" title="Impostazioni" data-i18n-title="settings.title" aria-label="Impostazioni" data-i18n-aria="settings.title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 .4 1.1 1.7 1.7 0 0 0 .6.4 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.1.2.2.4.4.6.2.2.4.3.7.4H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.1.4c-.2.2-.3.4-.4.6z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="workspace-switch" id="main-tabs" data-active="claims" role="tablist" aria-label="Sezioni">
+      <button class="workspace-option on" data-workspace="claims" data-i18n="nav.claims" role="tab">Claims</button>
+      <button class="workspace-option" data-workspace="collection" data-i18n="nav.collection" role="tab">Collezione</button>
+    </nav>
+
+    <nav class="settings-tabs claims-subtabs" id="claims-subtabs">
+      <button class="stab on" data-view="dashboard" data-i18n="nav.overview">Panoramica</button>
+      <button class="stab" data-view="stats" data-i18n="nav.stats">Statistiche</button>
+      <button class="stab" data-view="trash" data-i18n="nav.trash">Cestino</button>
+    </nav>
+
+    <nav class="settings-tabs claims-subtabs collection-tabs" id="collection-subtabs" hidden>
+      <button class="stab on" data-collection-tab="albums" data-i18n="collection.albums">Album</button>
+      <button class="stab" data-collection-tab="photocards" data-i18n="collection.photocards">Photocard</button>
+    </nav>
+
+    <main class="container" id="main-view">
+      <section class="summary home-summary" id="home-summary"></section>
+
+      <section class="panel">
+        <div class="controls">
+          <input type="search" id="search" class="input search" data-i18n-placeholder="filter.search" placeholder="Cerca…" />
+          <button class="period-chip" id="period-chip" hidden></button>
+          <div class="controls-actions">
+            <button class="btn btn-ghost icon-btn filter-toggle" id="btn-filters" data-i18n-title="filter.show" aria-expanded="false" aria-controls="filter-panel">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>
+              <span class="filter-badge" id="filter-badge" hidden>0</span>
+            </button>
+            <div class="view-switcher" role="group">
+              <button class="btn btn-ghost icon-btn view-btn" data-view="table" data-i18n-title="view.table" aria-label="Tabella">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+              <button class="btn btn-ghost icon-btn view-btn" data-view="grouped" data-i18n-title="view.grouped" aria-label="Per comeback">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>
+              </button>
+              <button class="btn btn-ghost icon-btn view-btn" data-view="cards" data-i18n-title="view.cards" aria-label="Card">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="filter-panel" id="filter-panel" hidden>
+          <div class="filters" id="filters"></div>
+          <div class="filter-panel-foot">
+            <label class="chk"><input type="checkbox" id="filter-due" /> <span data-i18n="filter.dueOnly">Solo da pagare</span></label>
+            <button class="btn btn-ghost btn-sm" id="btn-reset-filters" data-i18n="filter.reset">Reset filtri</button>
+          </div>
+        </div>
+        <div class="group-tabs" id="group-tabs"></div>
+        <div class="table-wrap">
+          <div id="table-area"></div>
+        </div>
+        <p class="count" id="count"></p>
+      </section>
+    </main>
+
+    <main class="container" id="collection-view" hidden>
+      <div class="collection-head">
+        <h2 data-i18n="collection.title">Collezione</h2>
+        <div class="collection-head-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-collection-select" data-i18n="collection.select">Seleziona</button>
+        </div>
+      </div>
+
+      <div class="group-tabs collection-group-tabs" id="collection-group-tabs"></div>
+
+      <div class="controls">
+        <input type="search" id="collection-search" class="input search" data-i18n-placeholder="collection.search" placeholder="Cerca…" />
+        <div class="controls-actions">
+          <button class="btn btn-ghost icon-btn filter-toggle" id="btn-collection-filters" data-i18n-title="filter.show" aria-expanded="false" aria-controls="collection-filter-panel">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>
+            <span class="filter-badge" id="collection-filter-badge" hidden>0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-panel" id="collection-filter-panel" hidden>
+        <div class="filters" id="collection-filters"></div>
+        <div class="filter-panel-foot">
+          <span class="hint-text" data-i18n="collection.filtersHint">Filtra la collezione</span>
+          <button class="btn btn-ghost btn-sm" id="btn-collection-reset-filters" data-i18n="filter.reset">Reset filtri</button>
+        </div>
+      </div>
+
+      <div class="collection-select-dock" id="collection-select-dock" hidden>
+        <div class="collection-select-bar" id="collection-select-bar">
+          <div class="collection-select-head">
+            <span class="collection-select-count" id="collection-select-count"></span>
+            <button class="btn btn-ghost btn-sm collection-select-cancel" id="btn-collection-select-cancel" data-i18n="collection.cancelSelect">Annulla</button>
+          </div>
+          <div class="collection-select-actions">
+            <button class="btn btn-ghost btn-sm" id="btn-collection-select-all" data-i18n="collection.selectAll">Seleziona tutte</button>
+            <button class="btn btn-ghost btn-sm" id="btn-collection-select-none" data-i18n="collection.selectNone">Deseleziona</button>
+            <button class="btn btn-primary btn-sm" id="btn-collection-create-template" data-i18n="collection.createTemplate">Crea template</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="collection-grid" class="claims-grid collection-grid"></div>
+      <p class="count" id="collection-count"></p>
+    </main>
+
+    <main class="container" id="stats-view" hidden>
+      <div class="profile-page-head">
+        <h2 data-i18n="stats.title">Statistiche</h2>
+      </div>
+      <div class="stats-toolbar">
+        <div class="year-tabs" id="year-tabs"></div>
+        <select id="stats-month" class="select stats-month"></select>
+        <button class="btn btn-ghost btn-sm" id="btn-stats-claims" data-i18n="stats.viewClaims">Vedi i claim del periodo</button>
+      </div>
+      <div class="stats-compare" id="stats-compare"></div>
+      <section class="summary" id="summary"></section>
+
+      <section class="dash-grid">
+        <div class="panel" id="panel-month">
+          <h2 data-i18n="panel.month">Spesa per mese</h2>
+          <div id="month-list"></div>
+        </div>
+        <div class="panel" id="panel-gom">
+          <h2 data-i18n="panel.gom">Spesa per GOM</h2>
+          <div id="gom-list"></div>
+        </div>
+        <div class="panel" id="panel-member">
+          <h2 data-i18n="panel.member">Spesa per membro</h2>
+          <div id="member-list"></div>
+        </div>
+        <div class="panel" id="panel-category">
+          <h2 data-i18n="panel.category">Spesa per categoria</h2>
+          <div id="category-list"></div>
+        </div>
+        <div class="panel" id="panel-shop">
+          <h2 data-i18n="panel.shop">Spesa per shop</h2>
+          <div id="shop-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <main class="container" id="trash-view" hidden>
+      <section class="panel">
+        <div class="profile-page-head">
+          <h2 data-i18n="trash.title">Cestino</h2>
+        </div>
+        <p class="hint-text" data-i18n="trash.hint">I claim eliminati restano qui e sono recuperabili. Puoi ripristinarli o eliminarli definitivamente.</p>
+        <div class="table-wrap">
+          <div id="trash-area"></div>
+        </div>
+      </section>
+    </main>
+
+    <main class="container" id="profile-view" hidden>
+      <div class="profile-page">
+        <div class="profile-page-head">
+          <h2 data-i18n="settings.title">Impostazioni</h2>
+          <button class="btn btn-ghost" id="btn-back" data-i18n="settings.back">← Indietro</button>
+        </div>
+
+        <div class="settings-tabs settings-page-tabs" id="settings-page-tabs">
+          <button class="stab on" data-settings-tab="profile" data-i18n="settings.profileTab">Profilo</button>
+          <button class="stab" data-settings-tab="catalogs" data-i18n="nav.catalogs">Cataloghi</button>
+        </div>
+
+        <div data-settings-panel="profile">
+        <section class="panel" id="settings-account">
+          <h3 data-i18n="settings.profile">Profilo</h3>
+          <div class="profile-account">
+            <div class="avatar avatar-lg" id="profile-avatar"></div>
+            <div class="profile-fields">
+              <div class="auth-field"><label data-i18n="settings.name">Nome</label><input type="text" id="profile-name" /></div>
+              <div><button class="btn btn-primary" id="profile-save-name" data-i18n="settings.saveName">Salva nome</button></div>
+            </div>
+          </div>
+          <div class="settings-logout">
+            <button class="btn btn-ghost" id="btn-logout" data-i18n="account.logout">Esci</button>
+          </div>
+          <div class="auth-field theme-field">
+            <label data-i18n="settings.theme">Tema</label>
+            <div class="theme-groups" id="theme-options">
+              <div class="theme-group">
+                <span class="theme-group-label" data-i18n="settings.darkThemes">Temi scuri</span>
+                <div class="theme-options">
+                <button class="theme-opt" data-theme="neogreen">Neo Green</button>
+                <button class="theme-opt" data-theme="whitenoise">White Noise</button>
+                <button class="theme-opt" data-theme="minsung">Minsung</button>
+                <button class="theme-opt" data-theme="frostbyte">Frostbyte</button>
+                <button class="theme-opt" data-theme="ultraviolet">Cyberpunk</button>
+                <button class="theme-opt" data-theme="cobaltdusk">Deep Space</button>
+                <button class="theme-opt" data-theme="solarflare">Afterglow</button>
+                </div>
+              </div>
+              <div class="theme-group">
+                <span class="theme-group-label" data-i18n="settings.lightThemes">Temi chiari</span>
+                <div class="theme-options">
+                <button class="theme-opt" data-theme="sunrise">Sunrise</button>
+                <button class="theme-opt" data-theme="paper">Vanilla Latte</button>
+                <button class="theme-opt" data-theme="sakura">Strawberry Milk</button>
+                <button class="theme-opt" data-theme="mint">Lagoon</button>
+                <button class="theme-opt" data-theme="lilac">Amethyst Dream</button>
+                <button class="theme-opt" data-theme="cherrynoir">Velvet</button>
+                <button class="theme-opt" data-theme="emeraldvoid">Toxic Bloom</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="auth-field theme-field">
+            <label data-i18n="settings.language">Lingua</label>
+            <div class="theme-options" id="lang-options">
+              <button class="theme-opt" data-lang="it">IT</button>
+              <button class="theme-opt" data-lang="en">EN</button>
+            </div>
+          </div>
+          <div class="auth-field theme-field">
+            <label data-i18n="settings.mode">Modalità</label>
+            <p class="hint-text" data-i18n="settings.modeHint">Scegli quali sezioni mostrare. I dati non vengono eliminati.</p>
+            <div class="theme-options" id="mode-options">
+              <button class="theme-opt" data-mode="claims" data-i18n="settings.modeClaims">Solo claim</button>
+              <button class="theme-opt" data-mode="collection" data-i18n="settings.modeCollection">Solo collezione</button>
+              <button class="theme-opt" data-mode="both" data-i18n="settings.modeBoth">Entrambi</button>
+            </div>
+          </div>
+          <div class="auth-field theme-field" id="home-field">
+            <label data-i18n="settings.home">Schermata iniziale</label>
+            <p class="hint-text" data-i18n="settings.homeHint">Cosa vuoi vedere quando apri l’app.</p>
+            <div class="theme-options" id="home-options">
+              <button class="theme-opt" data-home="claims" data-i18n="nav.claims">Claims</button>
+              <button class="theme-opt" data-home="collection" data-i18n="nav.collection">Collezione</button>
+            </div>
+          </div>
+          <div class="auth-field theme-field">
+            <label data-i18n="settings.app">App</label>
+            <p class="hint-text" data-i18n="settings.installHint">Su iPhone: Condividi → Aggiungi alla schermata Home. Su Android/desktop usa il pulsante qui sotto quando disponibile.</p>
+            <div class="data-actions">
+              <button class="btn btn-primary" id="btn-install" data-i18n="settings.install" hidden>Installa app</button>
+            </div>
+          </div>
+          <div class="auth-field theme-field">
+            <label data-i18n="settings.version">Versione</label>
+            <p class="app-version" id="app-version" aria-live="polite">—</p>
+          </div>
+          <div class="auth-field theme-field">
+            <label data-i18n="settings.iconColor">Colore icona app</label>
+            <p class="hint-text" data-i18n="settings.iconColorHint">Scegli il colore dell'icona quando aggiungi K-Claims alla schermata Home. Su Android in genere si aggiorna al prossimo avvio; su iPhone, se l'app è già installata, rimuovila e aggiungila di nuovo.</p>
+            <div class="theme-options icon-color-options" id="icon-color-options">
+              <button class="icon-color-opt" data-icon-color="green" type="button"><img class="icon-preview" src="/icons/icon-192-green.png?v=3" alt="" loading="lazy" />Lime</button>
+              <button class="icon-color-opt" data-icon-color="pink" type="button"><img class="icon-preview" src="/icons/icon-192-pink.png?v=3" alt="" loading="lazy" />Pink</button>
+              <button class="icon-color-opt" data-icon-color="blue" type="button"><img class="icon-preview" src="/icons/icon-192-blue.png?v=3" alt="" loading="lazy" />Blue</button>
+              <button class="icon-color-opt" data-icon-color="purple" type="button"><img class="icon-preview" src="/icons/icon-192-purple.png?v=3" alt="" loading="lazy" />Purple</button>
+              <button class="icon-color-opt" data-icon-color="graphite" type="button"><img class="icon-preview" src="/icons/icon-192-graphite.png?v=3" alt="" loading="lazy" />Graphite</button>
+              <button class="icon-color-opt" data-icon-color="cream" type="button"><img class="icon-preview" src="/icons/icon-192-cream.png?v=3" alt="" loading="lazy" />Cream</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="settings-connection" hidden>
+          <h3 data-i18n="setup.connectionTitle">Connessione Notion</h3>
+          <p class="hint-text" id="settings-connection-target"></p>
+          <p class="hint-text" data-i18n="setup.connectionHint">La configurazione è salvata solo su questo dispositivo.</p>
+          <div class="data-actions">
+            <button class="btn btn-primary" id="btn-public-qr" data-i18n="setup.showQr">Mostra QR configurazione</button>
+            <button class="btn btn-ghost" id="btn-public-disconnect" data-i18n="setup.disconnect">Scollega Notion</button>
+          </div>
+          <div class="public-qr-wrap" id="public-qr-wrap" hidden>
+            <p class="hint-text" data-i18n="setup.qrWarning">Il QR contiene il token: trattalo come una password e non condividerlo.</p>
+            <div class="public-qr" id="public-qr"></div>
+            <button class="btn btn-ghost btn-sm" id="btn-public-qr-hide" data-i18n="setup.hideQr">Nascondi QR</button>
+          </div>
+      <p class="hint-text settings-connection-links"><a class="guide-link" href="guide.html" target="_blank" rel="noopener" data-i18n="setup.guide">Guida passo-passo</a> · <a href="privacy.html" target="_blank" rel="noopener" data-i18n="setup.legal">Privacy e termini</a></p>
+        </section>
+
+        <section class="panel" id="settings-news">
+          <h3 data-i18n="news.title">Novità</h3>
+          <p class="hint-text" data-i18n="news.settingsHint">Rivedi le novità e gli aggiornamenti dell'app.</p>
+          <div class="data-actions">
+              <button class="btn btn-ghost" id="btn-news" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+                <span data-i18n="news.button">Novità</span>
+                <span class="news-dot" id="news-dot" hidden></span>
+              </button>
+          </div>
+        </section>
+
+        <section class="panel" id="settings-support">
+          <h3 data-i18n="support.title">Supporto e suggerimenti</h3>
+          <div class="support-mobile">
+            <p class="hint-text" data-i18n="support.hint">Segnala un bug o mandami un suggerimento. Si aprirà il tuo client email.</p>
+            <div class="support-form">
+              <div class="field">
+                <span data-i18n="support.type">Tipo</span>
+                <select id="support-type">
+                  <option value="bug" data-i18n="support.bug">Bug</option>
+                  <option value="suggestion" data-i18n="support.suggestion">Suggerimento</option>
+                </select>
+              </div>
+              <div class="field">
+                <span data-i18n="support.message">Messaggio</span>
+                <textarea id="support-message" data-i18n-placeholder="support.messagePh" placeholder="Descrivi il problema o il suggerimento…"></textarea>
+              </div>
+              <div class="data-actions">
+                <button class="btn btn-primary" id="support-send" data-i18n="support.send">Apri email</button>
+              </div>
+            </div>
+            <p class="hint-text"><span data-i18n="support.orEmail">Oppure scrivi a</span> <a href="mailto:kclaims@saturnhati.com">kclaims@saturnhati.com</a></p>
+          </div>
+          <div class="support-desktop">
+            <p class="hint-text" data-i18n="support.desktopHint">Per qualsiasi segnalazione di bug o suggerimento, scrivi a:</p>
+            <p class="support-email"><a href="mailto:kclaims@saturnhati.com">kclaims@saturnhati.com</a></p>
+            <p class="hint-text" data-i18n="support.desktopSubjects">indicando nell’oggetto:</p>
+            <div class="support-subjects">
+              <code>[KClaims] - Bug</code>
+              <code>[KClaims] - Suggestion</code>
+            </div>
+            <p class="hint-text" data-i18n="support.desktopPrompt">e racconta nel contenuto quello che vuoi segnalare.</p>
+          </div>
+        </section>
+
+        <section class="panel" id="settings-data">
+          <h3 data-i18n="data.title">Dati</h3>
+          <div class="data-row">
+            <p class="hint-text" data-i18n="data.exportHint">Scarica una copia dei tuoi claim.</p>
+            <div class="data-actions">
+              <button class="btn btn-ghost" id="btn-export-csv" data-i18n="data.exportCsv">Esporta CSV</button>
+              <button class="btn btn-ghost" id="btn-export-json" data-i18n="data.exportJson">Esporta JSON</button>
+            </div>
+          </div>
+          <div class="data-row">
+            <p class="hint-text" data-i18n="data.importHint">Importa claim da un file CSV (formato dell'export).</p>
+            <div class="data-actions">
+              <button class="btn btn-primary" id="btn-import" data-i18n="data.importCsv">Importa CSV</button>
+            </div>
+          </div>
+          <div class="data-row">
+            <p class="hint-text" data-i18n="data.backupHint">Backup completo di claim e cataloghi. Le immagini restano su Notion.</p>
+            <div class="data-actions">
+              <button class="btn btn-ghost" id="btn-backup-download" data-i18n="data.backupDownload">Scarica backup JSON</button>
+              <button class="btn btn-ghost" id="btn-backup-restore" data-i18n="data.backupRestore">Ripristina backup</button>
+            </div>
+          </div>
+          <input type="file" id="backup-file" accept=".json,application/json" hidden />
+        </section>
+        </div>
+
+        <div id="catalogs-view" data-settings-panel="catalogs" hidden>
+        <div class="profile-page-head">
+          <h2 data-i18n="catalogs.title">Cataloghi</h2>
+        </div>
+        <p class="hint-text" data-i18n="catalogs.hint">Gestisci gruppi, album/comeback e GOM usati nei claim.</p>
+
+        <div class="settings-tabs catalog-tabs">
+          <button class="stab on" data-tab="groups" data-i18n="settings.groups">Gruppi</button>
+          <button class="stab" data-tab="releases" data-i18n="settings.releases">Releases</button>
+          <button class="stab" data-tab="goms" data-i18n="settings.goms">GOM</button>
+        </div>
+
+        <section class="panel" id="settings-catalog-panel">
+          <div class="catalog-toolbar">
+            <input type="search" id="catalog-search" class="input search" data-i18n-placeholder="catalogs.search" placeholder="Cerca nei cataloghi…" />
+            <button class="btn btn-primary" id="btn-catalog-add" data-i18n="catalogs.add">+ Aggiungi</button>
+          </div>
+          <div class="table-wrap">
+            <div id="catalog-table-area"></div>
+          </div>
+          <p class="count" id="catalog-count"></p>
+        </section>
+              </div>
+      </div>
+    </main>
+  </div>
+
+    <main class="container" id="help-view" hidden>
+      <div class="profile-page help-page">
+        <div class="profile-page-head">
+          <h2 data-i18n="help.title">Guida</h2>
+          <button class="btn btn-ghost" id="btn-help-back" data-i18n="settings.back">← Indietro</button>
+        </div>
+
+        <p class="hint-text" data-i18n="help.intro">K-Claims tiene traccia dei tuoi claim e della collezione. Ogni modifica viene salvata su Notion in tempo reale.</p>
+
+        <div class="help-grid">
+          <section class="panel help-card">
+            <h3><span class="help-step">1</span><span data-i18n="help.claimTitle">Crea un claim</span></h3>
+            <p data-i18n="help.claimText">Tocca “+ Nuovo” → Claim, compila gruppo, comeback, categoria e importo, poi salva. Puoi modificarlo in qualsiasi momento dalla tabella.</p>
+          </section>
+
+          <section class="panel help-card">
+            <h3><span class="help-step">2</span><span data-i18n="help.paymentTitle">Registra i pagamenti</span></h3>
+            <p data-i18n="help.paymentText">Aggiungi date e importi per Init, EMS, Customs e Doms. Un importo senza data è “Da pagare”; con la data diventa “Pagato”.</p>
+          </section>
+
+          <section class="panel help-card">
+            <h3><span class="help-step">3</span><span data-i18n="help.findTitle">Cerca e filtra</span></h3>
+            <p data-i18n="help.findText">Usa ricerca e filtri per trovare i claim. Cambia vista con le icone tabella, per comeback o card, e controlla le Statistiche dal menu in alto.</p>
+          </section>
+
+          <section class="panel help-card">
+            <h3><span class="help-step">4</span><span data-i18n="help.collectionTitle">Gestisci la collezione</span></h3>
+            <p data-i18n="help.collectionText">Nella sezione Collezione aggiungi Album e Photocard con immagine e stato ISO, WTT, WTS o OTW.</p>
+          </section>
+
+          <section class="panel help-card">
+            <h3><span class="help-step">5</span><span data-i18n="help.catalogsTitle">Imposta i cataloghi</span></h3>
+            <p data-i18n="help.catalogsText">In Impostazioni → Cataloghi gestisci gruppi, release e GOM. Sono i valori che compaiono nei form dei claim.</p>
+          </section>
+
+          <section class="panel help-card">
+            <h3><span class="help-step">6</span><span data-i18n="help.backupTitle">Cestino e backup</span></h3>
+            <p data-i18n="help.backupText">I claim eliminati restano nel Cestino e puoi ripristinarli. In Impostazioni → Profilo esporti CSV/JSON e scarichi un backup completo.</p>
+          </section>
+        </div>
+
+        <section class="panel help-tip">
+          <h3 data-i18n="help.tipTitle">In breve</h3>
+          <ul class="help-list">
+            <li data-i18n="help.tipNew">“+ Nuovo” aggiunge un claim, un album o una photocard.</li>
+            <li data-i18n="help.tipSettings">L’ingranaggio apre le Impostazioni; l’icona ? riapre questa guida.</li>
+            <li data-i18n="help.tipNotion">Notion è la fonte dei dati: tutto ciò che salvi qui è aggiornato lì.</li>
+          </ul>
+        </section>
+
+        <section class="panel help-photocards">
+          <h3 data-i18n="help.photocardTitle">Tipi di photocard</h3>
+          <p class="hint-text" data-i18n="help.photocardIntro">Ogni tipo di photocard usa campi diversi. Tutti i campi tranne Name sono opzionali: compila solo ciò che ti serve.</p>
+          <div class="help-photocard-grid">
+            <article class="help-photocard-card">
+              <img class="help-photocard-image" src="/help/photocards/album.jpg" alt="" loading="lazy" />
+              <h4 data-i18n="help.pcAlbumTitle">Album</h4>
+              <p class="help-photocard-caption" data-i18n="help.pcAlbumCaption">Esempio: ASSEMBLE Ver · NCT 127</p>
+              <p data-i18n="help.pcAlbumText">Sono le inclusion che trovi dentro agli album. Possono avere nomi come “Version 1”, “Digipack Version” o “Accordion Version”; indicano la release dell’album a cui appartengono.</p>
+              <dl class="help-photocard-example">
+                <div><dt data-i18n="collection.group">Gruppo</dt><dd>NCT 127</dd></div>
+                <div><dt data-i18n="collection.members">Membro/i</dt><dd>Taeyong</dd></div>
+                <div><dt data-i18n="help.fieldRelease">Release</dt><dd>Blingy</dd></div>
+              </dl>
+              <p class="help-photocard-fields" data-i18n="help.pcAlbumFields">Campi utili: Name, Group, Members, Release.</p>
+            </article>
+
+            <article class="help-photocard-card">
+              <img class="help-photocard-image" src="/help/photocards/pob.jpg" alt="" loading="lazy" />
+              <h4 data-i18n="help.pcPobTitle">POB/LD</h4>
+              <p class="help-photocard-caption" data-i18n="help.pcPobCaption">Esempio: Bubble Tea Ver · Ateez</p>
+              <p data-i18n="help.pcPobText">Sono photocard POB (preorder benefit) o Lucky Draw. Possono essere legate a una release, ma non è obbligatorio. Di solito hanno uno shop e un round (es. Makestar 3.0). Se non hanno un nome, puoi usare quello che vedi o ripetere lo shop.</p>
+              <dl class="help-photocard-example">
+                <div><dt data-i18n="collection.group">Gruppo</dt><dd>Ateez</dd></div>
+                <div><dt data-i18n="collection.shop">Shop</dt><dd>Hellolive</dd></div>
+                <div><dt data-i18n="collection.round">Round</dt><dd>1.0</dd></div>
+              </dl>
+              <p class="help-photocard-fields" data-i18n="help.pcPobFields">Campi utili: Name, Group, Members, Shop, Round, Release (opzionale).</p>
+            </article>
+
+            <article class="help-photocard-card">
+              <img class="help-photocard-image" src="/help/photocards/merch.jpg" alt="" loading="lazy" />
+              <h4 data-i18n="help.pcMerchTitle">Merch</h4>
+              <p class="help-photocard-caption" data-i18n="help.pcMerchCaption">Esempio: Lightstick V3 · Ateez</p>
+              <p data-i18n="help.pcMerchText">Sono photocard incluse in merchandise come Season’s Greetings, Membership Kit, lightstick o pop-up store. Non hanno una release. Usa Shop per i benefit di uno shop specifico e Merch Name per il merchandise o il pop-up (es. Lightstick V3). Il Merch Name viene mostrato nella preview della card.</p>
+              <dl class="help-photocard-example">
+                <div><dt data-i18n="collection.group">Gruppo</dt><dd>Ateez</dd></div>
+                <div><dt data-i18n="collection.members">Membro/i</dt><dd>Yeosang</dd></div>
+                <div><dt data-i18n="collection.merchType">Merch Name</dt><dd>Official Lightstick v3</dd></div>
+              </dl>
+              <p class="help-photocard-fields" data-i18n="help.pcMerchFields">Campi utili: Name, Group, Members, Merch Name, Shop (opzionale).</p>
+            </article>
+
+            <article class="help-photocard-card">
+              <img class="help-photocard-image" src="/help/photocards/event.jpg" alt="" loading="lazy" />
+              <h4 data-i18n="help.pcEventTitle">Broadcast/Event</h4>
+              <p class="help-photocard-caption" data-i18n="help.pcEventCaption">Esempio: Sailor Package · Ateez</p>
+              <p data-i18n="help.pcEventText">Sono photocard ottenibili partecipando a broadcast o eventi specifici. Usa il campo unico Event / Venue / Shop per indicare l’evento, la venue o lo shop in cui le hai ottenute.</p>
+              <dl class="help-photocard-example">
+                <div><dt data-i18n="collection.group">Gruppo</dt><dd>Ateez</dd></div>
+                <div><dt data-i18n="collection.eventVenueShop">Event / Venue / Shop</dt><dd>Towards the Light: Finale in Seoul</dd></div>
+              </dl>
+              <p class="help-photocard-fields" data-i18n="help.pcEventFields">Campi utili: Name, Group, Members, Event / Venue / Shop.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel help-faq">
+          <h3 data-i18n="help.faqTitle">Domande frequenti</h3>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary><span data-i18n="help.faqSaveQ">Dove vengono salvati i miei dati?</span></summary>
+              <p data-i18n="help.faqSaveA">Su Notion, in tempo reale. K-Claims non usa un database separato per i claim: ogni modifica viene scritta direttamente nelle tue pagine Notion.</p>
+            </details>
+            <details class="faq-item">
+              <summary><span data-i18n="help.faqPaidQ">Come segno un pagamento come pagato?</span></summary>
+              <p data-i18n="help.faqPaidA">Inserisci la data accanto all’importo (Init, EMS, Customs o Doms). Senza data l’importo resta “Da pagare”; con la data diventa “Pagato”.</p>
+            </details>
+            <details class="faq-item">
+              <summary><span data-i18n="help.faqTrashQ">Ho eliminato un claim per sbaglio: posso recuperarlo?</span></summary>
+              <p data-i18n="help.faqTrashA">Sì. Vai in Cestino, trova il claim e premi Ripristina. L’eliminazione definitiva invece archivia la pagina su Notion e non è reversibile dall’app.</p>
+            </details>
+            <details class="faq-item">
+              <summary><span data-i18n="help.faqCatalogsQ">Come aggiungo un gruppo, una release o una GOM?</span></summary>
+              <p data-i18n="help.faqCatalogsA">Apri Impostazioni → Cataloghi, scegli la scheda e premi “+ Aggiungi”. Le nuove voci saranno subito disponibili nei form.</p>
+            </details>
+            <details class="faq-item">
+              <summary><span data-i18n="help.faqCurrencyQ">Posso usare valute diverse?</span></summary>
+              <p data-i18n="help.faqCurrencyA">Sì. Ogni claim ha la sua valuta (EUR, USD o GBP); i totali vengono mostrati separati per valuta.</p>
+            </details>
+            <details class="faq-item">
+              <summary><span data-i18n="help.faqBackupQ">Come faccio un backup o esporto i dati?</span></summary>
+              <p data-i18n="help.faqBackupA">In Impostazioni → Profilo → Dati puoi esportare CSV/JSON o scaricare un backup completo. Il ripristino aggiunge solo gli elementi mancanti e non cancella quelli esistenti.</p>
+            </details>
+            <details class="faq-item">
+              <summary><span data-i18n="help.faqOfflineQ">Posso usare l’app offline?</span></summary>
+              <p data-i18n="help.faqOfflineA">L’app si può installare sulla Home, ma i dati sono su Notion: per visualizzare e salvare i claim serve la connessione.</p>
+            </details>
+          </div>
+        </section>
+      </div>
+    </main>
+
+  <div class="modal-overlay" id="modal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modal-title" data-i18n="modal.new">Nuovo claim</h2>
+        <button class="btn btn-ghost" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="claim-form">
+          <div id="form-fields" class="form-grid"></div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger" id="btn-delete" data-i18n="modal.deleteBtn" hidden>Elimina</button>
+        <span class="error" id="form-error"></span>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="btn-clear-draft" data-i18n="modal.clearDraft" hidden>Svuota campi</button>
+          <button class="btn btn-ghost" id="btn-cancel" data-i18n="modal.cancel">Annulla</button>
+          <button class="btn btn-ghost" id="btn-duplicate" data-i18n="modal.duplicateBtn" hidden>Duplica</button>
+          <button class="btn btn-ghost" id="btn-edit-all" data-i18n="modal.editAllBtn" hidden>Modifica tutto</button>
+          <button class="btn btn-primary" id="btn-save" data-i18n="modal.save">Salva</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="collection-modal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="collection-modal-title">Nuovo album</h2>
+        <button class="btn btn-ghost" id="collection-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="collection-form">
+          <div id="collection-form-fields" class="form-grid"></div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger" id="collection-delete" hidden>Elimina</button>
+        <span class="error" id="collection-form-error"></span>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="collection-clear-draft" data-i18n="modal.clearDraft" hidden>Svuota campi</button>
+          <button class="btn btn-ghost" id="collection-cancel">Annulla</button>
+          <button class="btn btn-primary" id="collection-save">Salva</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="catalog-modal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="catalog-modal-title"></h2>
+        <button class="btn btn-ghost" id="catalog-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="catalog-form">
+          <div id="catalog-form-fields" class="form-grid"></div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger" id="catalog-delete" hidden>Elimina</button>
+        <span class="error" id="catalog-form-error"></span>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="catalog-cancel" data-i18n="modal.cancel">Annulla</button>
+          <button class="btn btn-primary" id="catalog-save" data-i18n="modal.save">Salva</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="news-modal" hidden>
+    <div class="modal news-modal">
+      <div class="modal-head">
+        <h2 data-i18n="news.updateTitle">✧ K-Claims Update ♡</h2>
+        <button class="btn btn-ghost" id="news-close" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="news-content"></div>
+      </div>
+      <div class="modal-foot">
+        <span></span>
+        <button class="btn btn-primary" id="news-ok" data-i18n="news.close">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="btn btn-ghost lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Immagine precedente" data-i18n-aria="lightbox.prev">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="btn btn-ghost lightbox-nav lightbox-next" id="lightbox-next" aria-label="Immagine successiva" data-i18n-aria="lightbox.next">›</button>
+    <span class="lightbox-count" id="lightbox-count" aria-live="polite"></span>
+    <button class="btn btn-ghost lightbox-close" id="lightbox-close">✕</button>
+  </div>
+
+  <div class="info-popover" id="info-popover" role="tooltip" hidden></div>
+
+  <input type="file" id="import-file" accept=".csv,text/csv" hidden />
+
+  <button class="back-to-top" id="btn-back-to-top" type="button" hidden aria-label="Torna su" data-i18n-aria="common.backToTop" data-i18n-title="common.backToTop">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <script src="i18n.js"></script>
+  <script src="config.js"></script>
+  <script src="news.js"></script>
+  <script src="public-data.js"></script>
+  <script src="demo-data.js"></script>
+  <script src="demo-api.js"></script>
+  <script src="app.js"></script>
+  <script src="template.js"></script>
+</body>
+</html>

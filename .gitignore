@@ -1,0 +1,13 @@
+node_modules/
+public/uploads/
+data/
+dist/
+.DS_Store
+*.log
+.env
+ROADMAP.md
+test-results/
+playwright-report/
+.env.test
+data-test/
+PUBLISHING-PLAN.md

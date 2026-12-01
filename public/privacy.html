@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.notion.com; manifest-src 'self'; worker-src 'self'; form-action 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>K-Claims — Privacy e termini</title>
+  <meta name="theme-color" content="#050908" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="boot.js"></script>
+</head>
+<body>
+  <main class="legal-page">
+    <a class="legal-back" href="/">← K-Claims</a>
+    <article class="legal-card">
+      <h1>Privacy e termini</h1>
+      <p class="legal-meta">Ultimo aggiornamento: 1 dicembre 2026 · <a href="mailto:kclaims@saturnhati.com">kclaims@saturnhati.com</a></p>
+
+      <section lang="it">
+        <h2>Privacy</h2>
+        <p>K-Claims è uno strumento che usa Notion come archivio personale. Il titolare del trattamento è il gestore del sito, contattabile a <a href="mailto:kclaims@saturnhati.com">kclaims@saturnhati.com</a>.</p>
+
+        <h2>Quali dati trattiamo</h2>
+        <p>L'app pubblica è statica: K-Claims non crea account e non salva claim, album, photocard, immagini o credenziali su propri server. Il token dell'integrazione Notion, gli ID dei database e il nome profilo sono salvati <strong>solo nel localStorage del tuo dispositivo</strong>; i contenuti restano nel tuo workspace Notion.</p>
+        <p>Se usi l'istanza self-hosted in modalità server, il token è configurato dal gestore in un file <code>.env</code> sul server e il nome profilo può essere salvato in <code>data/store.json</code>; claim, album, photocard e immagini restano comunque su Notion.</p>
+
+        <h2>Cookie e storage locale</h2>
+        <p>Non usiamo cookie di profilazione o pubblicità. Per le statistiche usiamo GoatCounter self-hosted, senza cookie. Usiamo storage locale tecnico per:</p>
+        <ul>
+          <li><code>kc-public-config</code>: token Notion, ID database e configurazione;</li>
+          <li><code>kc-demo-state-v1</code>: dati finti della demo <code>?demo=1</code>, senza chiamate a Notion;</li>
+          <li><code>kc-theme</code>: tema scelto;</li>
+          <li><code>kc-lang</code>: lingua scelta.</li>
+        </ul>
+        <p>Questi dati servono solo al funzionamento dell'app e alle tue preferenze. Puoi cancellarli con “Scollega Notion” o dalle impostazioni del browser. Non essendoci cookie non necessari, non mostriamo un banner cookie.</p>
+
+        <h2>Notion</h2>
+        <p>I dati che inserisci in K-Claims vengono scritti nel tuo workspace Notion tramite la tua integrazione. Il trattamento di quei dati è disciplinato dall'informativa privacy di Notion. K-Claims non è affiliato a Notion.</p>
+
+        <h2>Statistiche</h2>
+        <p>Usiamo GoatCounter self-hosted per statistiche aggregate e anonime: visite, pagine viste, referrer, dispositivo e paese. Non usa cookie e non crea identificatori personali. I dati restano sul nostro server. La demo <code>?demo=1</code> non carica GoatCounter e non invia statistiche.</p>
+
+        <h2>Log tecnici</h2>
+        <p>Il provider di hosting può trattare dati tecnici (ad esempio l'indirizzo IP) per erogare il servizio e garantire la sicurezza. Non usiamo questi dati per profilazione o marketing.</p>
+
+        <h2>Sicurezza</h2>
+        <p>Il token Notion va trattato come una password. Non condividere il QR di configurazione e usa un'integrazione dedicata, condivisa solo con la pagina K-Claims. Puoi revocare l'integrazione da Notion e scollegare il dispositivo in qualsiasi momento.</p>
+
+        <h2>I tuoi diritti</h2>
+        <p>Puoi chiedere informazioni o esercitare i tuoi diritti scrivendo a <a href="mailto:kclaims@saturnhati.com">kclaims@saturnhati.com</a>. Per i dati nel tuo Notion puoi agire direttamente nel workspace. I dati locali possono essere cancellati in qualsiasi momento.</p>
+
+        <h2>Minori</h2>
+        <p>Il servizio non è pensato per minori di 14 anni senza supervisione di un adulto. Non raccogliamo consapevolmente dati di minori.</p>
+
+        <h2>Termini d'uso</h2>
+        <p>K-Claims è fornito “così com'è”, senza garanzie di disponibilità o assenza di errori. Sei responsabile del tuo account Notion, dei backup e dei contenuti che inserisci. Non usare il servizio per contenuti illeciti. Il servizio può essere modificato o sospeso in qualsiasi momento.</p>
+        <p>K-Claims non è affiliato a Notion, alle aziende discografiche o agli artisti citati.</p>
+      </section>
+
+      <hr />
+
+      <section lang="en">
+        <h1>Privacy &amp; terms</h1>
+        <p class="legal-meta">Last updated: 1 December 2026 · <a href="mailto:kclaims@saturnhati.com">kclaims@saturnhati.com</a></p>
+
+        <h2>Privacy</h2>
+        <p>K-Claims is a tool that uses Notion as your personal database. The data controller is the site operator, contactable at <a href="mailto:kclaims@saturnhati.com">kclaims@saturnhati.com</a>.</p>
+
+        <h2>What we process</h2>
+        <p>The public app is static: K-Claims does not create accounts and does not store claims, albums, photocards, images or credentials on its own servers. Your Notion integration token, database IDs and profile name are stored <strong>only in your device's localStorage</strong>; your content stays in your Notion workspace.</p>
+        <p>If you use the self-hosted server mode, the operator configures the token in a <code>.env</code> file on the server and the profile name may be stored in <code>data/store.json</code>; claims, albums, photocards and images still live in Notion.</p>
+
+        <h2>Cookies and local storage</h2>
+        <p>We do not use profiling cookies or advertising. For statistics we use self-hosted GoatCounter, without cookies. We use technical local storage for:</p>
+        <ul>
+          <li><code>kc-public-config</code>: Notion token, database IDs and configuration;</li>
+          <li><code>kc-demo-state-v1</code>: fake data for the <code>?demo=1</code> demo, with no Notion calls;</li>
+          <li><code>kc-theme</code>: selected theme;</li>
+          <li><code>kc-lang</code>: selected language.</li>
+        </ul>
+        <p>This data is only used to run the app and remember your preferences. You can delete it with “Disconnect Notion” or from your browser settings. Since we do not use non-essential cookies, there is no cookie banner.</p>
+
+        <h2>Notion</h2>
+        <p>Data you enter in K-Claims is written to your Notion workspace through your integration. Notion's privacy policy applies to that data. K-Claims is not affiliated with Notion.</p>
+
+        <h2>Analytics</h2>
+        <p>We use self-hosted GoatCounter for aggregate, anonymous statistics: visits, pages, referrers, device and country. It does not use cookies and does not create personal identifiers. The data stays on our server. The <code>?demo=1</code> demo does not load GoatCounter and sends no analytics.</p>
+
+        <h2>Technical logs</h2>
+        <p>The hosting provider may process technical data such as IP addresses to deliver the service and keep it secure. We do not use this data for profiling or marketing.</p>
+
+        <h2>Security</h2>
+        <p>Treat the Notion token like a password. Do not share the setup QR and use a dedicated integration shared only with your K-Claims page. You can revoke the integration in Notion and disconnect the device at any time.</p>
+
+        <h2>Your rights</h2>
+        <p>For questions or to exercise your rights, email <a href="mailto:kclaims@saturnhati.com">kclaims@saturnhati.com</a>. For data in your Notion workspace, you can act directly there. Local data can be deleted at any time.</p>
+
+        <h2>Minors</h2>
+        <p>The service is not intended for children under 14 without adult supervision. We do not knowingly collect data from minors.</p>
+
+        <h2>Terms of use</h2>
+        <p>K-Claims is provided “as is”, without warranties of availability or freedom from errors. You are responsible for your Notion account, backups and the content you add. Do not use the service for unlawful content. The service may be changed or suspended at any time.</p>
+        <p>K-Claims is not affiliated with Notion, record labels or the artists mentioned.</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

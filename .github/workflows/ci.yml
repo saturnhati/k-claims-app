@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main, personal/notion-express, public/client-app]
+  pull_request:
+    branches: [main, public/client-app]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Check frontend syntax
+        run: |
+          node --check public/app.js
+          node --check public/i18n.js
+          node --check public/sw.js
+          node --check public/demo-data.js
+          node --check public/demo-api.js
+
+      - name: Run unit tests
+        run: pnpm test:unit
+
+      - name: Run demo E2E (no Notion)
+        run: pnpm test:demo
+
+      - name: Check test secrets
+        id: testsecrets
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DB_ID: ${{ secrets.NOTION_DB_ID }}
+          NOTION_ALBUMS_DB_ID: ${{ secrets.NOTION_ALBUMS_DB_ID }}
+          NOTION_PHOTOCARDS_DB_ID: ${{ secrets.NOTION_PHOTOCARDS_DB_ID }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+        run: |
+          if [ -n "$NOTION_TOKEN" ] && [ -n "$NOTION_DB_ID" ] && [ -n "$NOTION_ALBUMS_DB_ID" ] && [ -n "$NOTION_PHOTOCARDS_DB_ID" ] && [ -n "$APP_PASSWORD" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create test env
+        if: steps.testsecrets.outputs.ok == 'true'
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DB_ID: ${{ secrets.NOTION_DB_ID }}
+          NOTION_PARENT_PAGE_ID: ${{ secrets.NOTION_PARENT_PAGE_ID }}
+          NOTION_GROUPS_DB_ID: ${{ secrets.NOTION_GROUPS_DB_ID }}
+          NOTION_RELEASES_DB_ID: ${{ secrets.NOTION_RELEASES_DB_ID }}
+          NOTION_GOMS_DB_ID: ${{ secrets.NOTION_GOMS_DB_ID }}
+          NOTION_ALBUMS_DB_ID: ${{ secrets.NOTION_ALBUMS_DB_ID }}
+          NOTION_PHOTOCARDS_DB_ID: ${{ secrets.NOTION_PHOTOCARDS_DB_ID }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+        run: |
+          APP_SECRET_VALUE=$(openssl rand -base64 32)
+          {
+            printf 'NOTION_TOKEN=%s\n' "$NOTION_TOKEN"
+            printf 'NOTION_DB_ID=%s\n' "$NOTION_DB_ID"
+            printf 'NOTION_PARENT_PAGE_ID=%s\n' "$NOTION_PARENT_PAGE_ID"
+            printf 'NOTION_GROUPS_DB_ID=%s\n' "$NOTION_GROUPS_DB_ID"
+            printf 'NOTION_RELEASES_DB_ID=%s\n' "$NOTION_RELEASES_DB_ID"
+            printf 'NOTION_GOMS_DB_ID=%s\n' "$NOTION_GOMS_DB_ID"
+            printf 'NOTION_ALBUMS_DB_ID=%s\n' "$NOTION_ALBUMS_DB_ID"
+            printf 'NOTION_PHOTOCARDS_DB_ID=%s\n' "$NOTION_PHOTOCARDS_DB_ID"
+            printf 'APP_PASSWORD=%s\n' "$APP_PASSWORD"
+            printf 'APP_SECRET=%s\n' "$APP_SECRET_VALUE"
+            printf 'PORT=3100\n'
+            printf 'NODE_ENV=development\n'
+            printf 'DATA_DIR=./data-test\n'
+          } > .env.test
+          chmod 600 .env.test
+
+      - name: Run E2E tests
+        if: steps.testsecrets.outputs.ok == 'true'
+        run: pnpm test:smoke
+
+      - name: Skip E2E tests
+        if: steps.testsecrets.outputs.ok != 'true'
+        run: |
+          echo "Secret del Notion di test non configurati: salto gli E2E."

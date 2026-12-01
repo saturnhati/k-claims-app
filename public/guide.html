@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.notion.com; manifest-src 'self'; worker-src 'self'; form-action 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>K-Claims — Guida a Notion</title>
+  <meta name="theme-color" content="#050908" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="boot.js"></script>
+</head>
+<body>
+  <main class="legal-page">
+    <a class="legal-back" href="/">← K-Claims</a>
+    <article class="legal-card">
+      <h1>Collegare Notion a K-Claims</h1>
+      <p class="legal-meta">5 minuti · non serve la carta di credito · va bene il piano Notion gratuito</p>
+
+      <p>Se non hai mai usato Notion, non preoccuparti: ti servono solo un account, una copia del template e un token. Ecco i passaggi.</p>
+
+      <div class="guide-callout">Il setup si fa una sola volta e va bene anche da telefono (da computer è più comodo). Dopo il collegamento trovi il QR in <strong>Impostazioni → Connessione Notion</strong> per sincronizzare altri dispositivi.</div>
+
+      <div class="guide-actions">
+        <a class="btn btn-primary" href="https://www.notion.so/signup" target="_blank" rel="noopener">Crea account Notion</a>
+        <a class="btn btn-ghost" href="https://saturnhati.notion.site/K-Claims-Template-410dea377236813da116f1d054565bed" target="_blank" rel="noopener">Apri il template</a>
+      </div>
+
+      <section class="guide-step">
+        <span class="guide-num">1</span>
+        <h2>Crea un account Notion</h2>
+        <p>Vai su <a href="https://www.notion.so/signup" target="_blank" rel="noopener">notion.so/signup</a> e registrati con email o Google. Se hai già Notion, salta questo passaggio.</p>
+      </section>
+
+      <section class="guide-step">
+        <span class="guide-num">2</span>
+        <h2>Duplica il template K-Claims</h2>
+        <p>Apri il <a href="https://saturnhati.notion.site/K-Claims-Template-410dea377236813da116f1d054565bed" target="_blank" rel="noopener">template K-Claims</a>, clicca <strong>Duplicate</strong> in alto a destra e scegli il tuo workspace.</p>
+        <p>Il template contiene già gruppi e release di base: puoi modificarli o aggiungerne altri.</p>
+        <p>Dopo la duplicazione devi vedere una pagina con questi 6 database:</p>
+        <img class="guide-img" src="guide-template.png" alt="Esempio di pagina K-Claims con i database Claims, Groups, Releases, GOMs, Albums e Photocards" />
+        <div class="guide-callout">La pagina che ti interessa è quella con i 6 database. Non serve copiare il workspace intero.</div>
+      </section>
+
+      <section class="guide-step">
+        <span class="guide-num">3</span>
+        <h2>Crea una connessione Notion</h2>
+        <p>Apri <a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener">notion.so/my-integrations</a>, clicca <strong>New connection</strong> e chiamala <strong>K-Claims</strong>.</p>
+        <div class="guide-mock">
+          <div class="guide-mock-head">New connection</div>
+          <div class="guide-mock-row"><span>Name</span><b>K-Claims</b></div>
+          <div class="guide-mock-row"><span>Workspace</span><b>Il tuo workspace</b></div>
+          <div class="guide-mock-btn">Create connection</div>
+        </div>
+        <p>Scegli il workspace in cui hai duplicato il template e salva.</p>
+      </section>
+
+      <section class="guide-step">
+        <span class="guide-num">4</span>
+        <h2>Copia il token</h2>
+        <p>Nella pagina della connessione trovi il token <strong>(Internal Integration Secret)</strong>. Clicca l’icona di copia.</p>
+        <div class="guide-callout warning">Il token è come una password: non condividerlo e non incollarlo in chat o screenshot pubblici.</div>
+      </section>
+
+      <section class="guide-step">
+        <span class="guide-num">5</span>
+        <h2>Condividi la pagina con la connessione</h2>
+        <p>Apri la tua copia di <strong>K-Claims Template</strong>, clicca <strong>•••</strong> in alto a destra → <strong>Connections</strong> (o <strong>Connessioni</strong>) e aggiungi <strong>K-Claims</strong>.</p>
+        <div class="guide-mock">
+          <div class="guide-mock-head">K-Claims Template &nbsp; •••</div>
+          <div class="guide-mock-menu">Connections</div>
+          <div class="guide-mock-menu on">✓ K-Claims</div>
+        </div>
+        <p>Su mobile il menu <strong>•••</strong> è in alto a destra. Se non vedi “Connections”, assicurati di essere dentro la pagina con i 6 database.</p>
+      </section>
+
+      <section class="guide-step">
+        <span class="guide-num">6</span>
+        <h2>Copia l’URL della pagina</h2>
+        <p>Dalla stessa pagina clicca <strong>Share</strong> → <strong>Copy link</strong>, oppure copia l’indirizzo dalla barra del browser.</p>
+        <p>L’URL deve essere quello della pagina che contiene i 6 database, non del workspace.</p>
+      </section>
+
+      <section class="guide-step">
+        <span class="guide-num">7</span>
+        <h2>Incolla token e URL in K-Claims</h2>
+        <p>Torna su <a href="/">app.kclaims.saturnhati.com</a>, incolla il token e l’URL e premi <strong>Connetti Notion</strong>.</p>
+        <img class="guide-img" src="guide-onboarding.png" alt="Schermata di onboarding di K-Claims con i campi token e URL pagina" />
+        <p>Se tutto è corretto, l’app trova i 6 database e ti porta alla dashboard.</p>
+      </section>
+
+      <h2>Problemi comuni</h2>
+      <ul>
+        <li><strong>“Database non trovati”</strong>: hai incollato l’URL sbagliato o non hai condiviso la pagina giusta con la connessione. Apri la pagina con i 6 database, controlla Connections e ricopia l’URL.</li>
+        <li><strong>“Unauthorized” o token non valido</strong>: il token è stato copiato male o rigenerato. Torna su <a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener">my-integrations</a>, copia il token attuale e riprova.</li>
+        <li><strong>Non trovo Duplicate</strong>: assicurati di essere loggato e di aver aperto il link pubblico del template, non una copia locale.</li>
+        <li><strong>Ho perso il token</strong>: puoi rigenerarlo dalla pagina della connessione. Dopo averlo rigenerato, ricollega K-Claims.</li>
+        <li><strong>Voglio usarlo su un altro telefono</strong>: da desktop apri <strong>Impostazioni → Connessione Notion → Mostra QR configurazione</strong> e scansiona il QR con la fotocamera del telefono.</li>
+      </ul>
+
+      <h2>Sicurezza</h2>
+      <p>Il token resta nel browser del tuo dispositivo. K-Claims non lo salva sui propri server. Puoi scollegare tutto da <strong>Impostazioni → Connessione Notion → Scollega Notion</strong> e revocare la connessione da Notion.</p>
+
+      <hr />
+
+      <section lang="en">
+        <h1>English quick guide</h1>
+        <ol>
+          <li>Create a free <a href="https://www.notion.so/signup" target="_blank" rel="noopener">Notion account</a>.</li>
+          <li>Open the <a href="https://saturnhati.notion.site/K-Claims-Template-410dea377236813da116f1d054565bed" target="_blank" rel="noopener">K-Claims template</a> and click <strong>Duplicate</strong>.</li>
+          <li>Create a connection at <a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener">notion.so/my-integrations</a> and copy its secret token.</li>
+          <li>Open your duplicated page → <strong>••• → Connections</strong> → add the connection.</li>
+          <li>Copy the page URL and paste it with the token into K-Claims.</li>
+        </ol>
+        <p>This is a one-time setup. You can do it on your phone too (desktop is more comfortable). Once connected, find the QR in <strong>Settings → Notion connection</strong> to set up other devices.</p>
+        <p>Treat the token like a password. It stays on your device and can be disconnected anytime from Settings.</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

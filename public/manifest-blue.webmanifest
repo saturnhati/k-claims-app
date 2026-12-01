@@ -1,0 +1,31 @@
+{
+  "name": "K-Claims",
+  "short_name": "K-Claims",
+  "description": "Tracker personale per claim K-pop",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050908",
+  "theme_color": "#050908",
+  "icons": [
+    {
+      "src": "/icons/icon-192-blue.png?v=3",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-blue.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512-blue.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,158 +1,158 @@
 # K-Claims
 
-Tracker personale per claim K-pop (album / POB / merch) con **Notion come fonte di verità**. Frontend vanilla, PWA installabile, due modalità d'uso:
+A personal tracker for K-pop claims (albums / POBs / merch) with **Notion as the source of truth**. Vanilla frontend, installable PWA, two usage modes:
 
-- **App pubblica (default)**: statica, con il client Notion direttamente nel browser. Il token resta nel `localStorage` del dispositivo.
-- **Server self-hosted (opzionale)**: Express + TypeScript con password unica. Il token resta in `.env` sul server.
+- **Public app (default)**: static, with the Notion client running directly in the browser. The token stays in the device's `localStorage`.
+- **Self-hosted server (optional)**: Express + TypeScript with a single password. The token stays in `.env` on the server.
 
-C'è anche una **demo senza Notion**: `/?demo=1` carica dati finti, non contatta Notion e non attiva le statistiche.
+There is also a **Notion-free demo**: `/?demo=1` loads fake data, does not contact Notion and does not enable analytics.
 
-Tutto in un posto: cosa hai claimato, da quale GOM e shop, per quale membro, quanto hai pagato (init / EMS / customs / spedizione domestica), cosa resta da pagare e dove si trova ogni articolo — con dashboard annuale e UI mobile.
+Everything in one place: what you claimed, from which GOM and shop, for which member, how much you paid (init / EMS / customs / domestic shipping), what is still unpaid and where each item is — with a yearly dashboard and a mobile UI.
 
-## Funzionalità
+## Features
 
-- **Dashboard**: spesa per anno, importi da pagare, ripartizione init / EMS / customs / doms, spesa per mese e per GOM.
-- **Filtri e ricerca**: gruppo, comeback, categoria, shop, GOM, status e membro.
-- **Claim**: vista tabella o raggruppata per comeback.
-- **Modalità d'uso**: Claims, Collezione o Entrambi, con schermata iniziale preferita.
-- **Quick edit** e modifica completa dei claim (scrive su Notion).
-- **Cataloghi**: Groups, Releases (album/comeback) e GOMs gestibili dall'app, salvati su Notion.
-- **Collezione**: album fisici e photocard con immagine, quantità, ISO/WTT/WTS/OTW, tag, tipo (Album/POB-LD/Merch/Broadcast-Event), campi specifici per tipologia e relazione opzionale al release/comeback del gruppo.
-- **Onboarding guidato**: guida con screenshot, import del QR di setup e pagina privacy.
-- **Demo**: `?demo=1` con fixture locali, CRUD in memoria + `localStorage`, nessuna chiamata a Notion.
-- **Aggiornamento automatico schema**: al primo avvio l'app aggiunge in modo additivo le opzioni Type e il campo Event / Venue / Shop se mancano.
-- **Immagini**: upload su Notion (File Upload API) sia per i claim sia per la collezione.
-- **Cestino**: elimina, ripristina o rimuovi definitivamente dall'app.
-- **Export/import CSV e JSON**.
-- **Backup completo JSON** di claim, cataloghi e collezione, con ripristino degli elementi mancanti.
-- **Temi**: 14 palette (7 scure e 7 chiare), colore dell'icona PWA e lingua IT/EN.
-- **PWA e responsive**: installabile, funziona su PC e telefono.
+- **Dashboard**: yearly spend, unpaid amounts, init / EMS / customs / doms breakdown, spend per month and per GOM.
+- **Filters and search**: group, comeback, category, shop, GOM, status and member.
+- **Claims**: table view or grouped by comeback.
+- **Usage mode**: Claims, Collection or Both, with a preferred start screen.
+- **Quick edit** and full claim editing (writes to Notion).
+- **Catalogs**: Groups, Releases (album/comeback) and GOMs managed from the app, saved to Notion.
+- **Collection**: physical albums and photocards with image, quantity, ISO/WTT/WTS/OTW, tags, type (Album/POB-LD/Merch/Broadcast-Event), type-specific fields and an optional relation to the group's release/comeback.
+- **Guided onboarding**: guide with screenshots, setup QR import and privacy page.
+- **Demo**: `?demo=1` with local fixtures, in-memory CRUD + `localStorage`, no calls to Notion.
+- **Automatic schema update**: on first start the app additively adds the Type options and the Event / Venue / Shop field if they are missing.
+- **Images**: upload to Notion (File Upload API) for both claims and the collection.
+- **Trash**: delete, restore or permanently remove from the app.
+- **CSV and JSON export/import**.
+- **Full JSON backup** of claims, catalogs and collection, with restore of missing items.
+- **Themes**: 14 palettes (7 dark and 7 light), PWA icon color and IT/EN language.
+- **PWA and responsive**: installable, works on desktop and phone.
 
-## Requisiti
+## Requirements
 
-- Node.js 20 o superiore (per build, sviluppo e test).
-- Un account Notion con un'integrazione interna per l'uso reale. La demo non richiede Notion.
+- Node.js 20 or newer (for build, development and tests).
+- A Notion account with an internal integration for real use. The demo does not require Notion.
 
-## Avvio rapido (app pubblica)
+## Quick start (public app)
 
 ```sh
 pnpm install
-pnpm build            # tsc + bundle client (public/public-data.js)
+pnpm build            # tsc + client bundle (public/public-data.js)
 node scripts/serve-public.mjs
 ```
 
-Apri <http://localhost:3200/?public=1> per il client Notion nel browser, oppure <http://localhost:3200/?demo=1> per la demo.
+Open <http://localhost:3200/?public=1> for the Notion client in the browser, or <http://localhost:3200/?demo=1> for the demo.
 
-In produzione il client pubblico è attivo su `app.kclaims.saturnhati.com`; su altri host si può forzare con `?public=1`.
+In production the public client runs on `app.kclaims.saturnhati.com`; on other hosts you can force it with `?public=1`.
 
-## Onboarding Notion (6 database)
+## Notion onboarding (6 databases)
 
-1. Duplica il template K-Claims: deve contenere i 6 database `Claims`, `Groups`, `Releases`, `GOMs`, `Albums` e `Photocards`.
-2. Crea una **internal integration** in [notion.so/my-integrations](https://www.notion.so/my-integrations) con capability **Read content**, **Insert content** e **Update content**.
-3. Condividi con l'integrazione la pagina che contiene i 6 database (non una singola vista).
-4. Apri l'app e inserisci nome, token `ntn_...` e URL della pagina — oppure importa il QR di setup.
+1. Duplicate the K-Claims template: it must contain the 6 databases `Claims`, `Groups`, `Releases`, `GOMs`, `Albums` and `Photocards`.
+2. Create an **internal integration** at [notion.so/my-integrations](https://www.notion.so/my-integrations) with the **Read content**, **Insert content** and **Update content** capabilities.
+3. Share the page containing the 6 databases with the integration (not a single view).
+4. Open the app and enter the name, the `ntn_...` token and the page URL — or import the setup QR.
 
-Il token e gli ID dei database vengono salvati **solo nel `localStorage` del dispositivo** (`kc-public-config`) e non vengono inviati a server K-Claims. Guida passo-passo: `guide.html`. Privacy e termini: `privacy.html`.
+The token and database IDs are stored **only in the device's `localStorage`** (`kc-public-config`) and are never sent to a K-Claims server. Step-by-step guide: `guide.html`. Privacy and terms: `privacy.html`.
 
-Per creare o popolare un template Notion da riga di comando:
+To create or populate a Notion template from the command line:
 
 ```sh
 NOTION_TEMPLATE_PAGE_ID="..." node scripts/create-notion-template.mjs --yes
 node scripts/populate-template-catalogs.mjs --yes
 ```
 
-## Modalità server (self-hosted)
+## Server mode (self-hosted)
 
-Copia `.env.example` in `.env` e compila token, ID dei database, `APP_PASSWORD` e `APP_SECRET`:
-
-```sh
-pnpm dev                 # Express in sviluppo (porta 3000)
-pnpm build && pnpm start # produzione (dist/index.js)
-```
-
-Apri <http://localhost:3000> e inserisci `APP_PASSWORD`. I valori possono stare in `.env` o in `~/.zshenv`. `.env`, `.env.test` e `data/` non vanno mai committati.
-
-Il server serve il frontend da `public/`, la route `/uploads` risponde **404** e i vecchi file locali non servono più: le immagini vivono su Notion.
-
-## Comandi
+Copy `.env.example` to `.env` and fill in the token, database IDs, `APP_PASSWORD` and `APP_SECRET`:
 
 ```sh
-pnpm dev          # server Express in sviluppo (tsx watch)
-pnpm build        # tsc + bundle client in public/public-data.js
-pnpm start        # avvia dist/index.js
-pnpm test:demo    # E2E demo su server statico, senza Notion
-pnpm test:smoke   # E2E server: richiede .env.test e un Notion di test
+pnpm dev                 # Express in development (port 3000)
+pnpm build && pnpm start # production (dist/index.js)
 ```
 
-## Architettura
+Open <http://localhost:3000> and enter `APP_PASSWORD`. Values can live in `.env` or in `~/.zshenv`. `.env`, `.env.test` and `data/` must never be committed.
+
+The server serves the frontend from `public/`, the `/uploads` route responds **404**, and old local files are no longer needed: images live on Notion.
+
+## Commands
+
+```sh
+pnpm dev          # Express server in development (tsx watch)
+pnpm build        # tsc + client bundle in public/public-data.js
+pnpm start        # starts dist/index.js
+pnpm test:demo    # demo E2E on a static server, no Notion
+pnpm test:smoke   # server E2E: requires .env.test and a test Notion
+```
+
+## Architecture
 
 ```
 src/
-├── index.ts          # server Express: API + file statici
-├── env.ts            # lettura variabili (.env, ambiente, ~/.zshenv)
-├── version.ts        # versione da package.json (usata da /api/health)
-├── notion.ts         # client Notion + File Upload API
-├── normalize.ts      # mapping DB Claims <-> modello claim
-├── catalogs.ts       # Groups, Releases, GOMs su Notion
-├── collection.ts     # Albums e Photocards su Notion
-├── session.ts        # password unica + cookie firmato
-├── store.ts          # solo nome profilo (data/store.json)
-├── claims-csv.ts     # export/import CSV
-├── backup.ts         # backup e ripristino JSON
-├── client/           # client Notion nel browser (modalità pubblica)
-│   ├── main.ts       # entry bundle -> public/public-data.js
-│   ├── api.ts        # stesse API del server, eseguite nel browser
-│   └── qr.ts         # QR di setup
+├── index.ts          # Express server: API + static files
+├── env.ts            # variable loading (.env, environment, ~/.zshenv)
+├── version.ts        # version from package.json (used by /api/health)
+├── notion.ts         # Notion client + File Upload API
+├── normalize.ts      # Claims DB <-> claim model mapping
+├── catalogs.ts       # Groups, Releases, GOMs on Notion
+├── collection.ts     # Albums and Photocards on Notion
+├── session.ts        # single password + signed cookie
+├── store.ts          # profile name only (data/store.json)
+├── claims-csv.ts     # CSV export/import
+├── backup.ts         # JSON backup and restore
+├── client/           # Notion client in the browser (public mode)
+│   ├── main.ts       # bundle entry -> public/public-data.js
+│   ├── api.ts        # same server APIs, executed in the browser
+│   └── qr.ts         # setup QR
 └── routes/           # auth, claims, groups, goms, releases, catalogs,
                       # albums, photocards, backup, upload, analytics
-public/               # frontend vanilla + PWA
+public/               # vanilla frontend + PWA
 ├── app.js            # UI, routing, demo mode (?demo=1)
-├── demo-data.js      # fixture della demo
-├── demo-api.js       # backend finto della demo (in memoria/localStorage)
-├── public-data.js    # bundle generato da src/client (non modificare a mano)
+├── demo-data.js      # demo fixtures
+├── demo-api.js       # fake demo backend (in-memory/localStorage)
+├── public-data.js    # bundle generated from src/client (do not edit by hand)
 ├── boot.js, i18n.js, config.js, news.js, style.css
 ├── index.html, guide.html, privacy.html, offline.html
-└── sw.js             # service worker (cache versionata)
+└── sw.js             # service worker (versioned cache)
 scripts/
 ├── build-client.mjs          # esbuild -> public/public-data.js
-├── serve-public.mjs          # server statico per demo/test
+├── serve-public.mjs          # static server for demo/tests
 ├── create-notion-template.mjs
 ├── populate-template-catalogs.mjs
 ├── setup-notion-catalogs.mjs
 ├── setup-notion-collection.mjs
-└── migrate-*.mjs             # migrazioni dati Notion
+└── migrate-*.mjs             # Notion data migrations
 tests/
-├── smoke.spec.ts     # E2E server (Notion di test)
-└── demo.spec.ts      # E2E demo (nessun segreto)
-data/                 # store.json del profilo (GITIGNORED)
+├── smoke.spec.ts     # server E2E (test Notion)
+└── demo.spec.ts      # demo E2E (no secrets)
+data/                 # profile store.json (GITIGNORED)
 ```
 
-- **Notion è l'unica fonte dei dati**: claim, cataloghi (Groups/Releases/GOMs) e collezione (Albums/Photocards).
-- **Modalità pubblica**: `src/client/api.ts` implementa gli stessi endpoint del server direttamente nel browser e viene compilato in `public/public-data.js`.
-- **Demo**: `public/demo-api.js` espone `window.KCDemo.request()` con la stessa interfaccia; nessuna richiesta a Notion o analytics.
-- **Immagini**: caricate su Notion e salvate nelle proprietà `IMG`/`Image`; gli URL scadono dopo ~1 ora e vengono rigenerati a ogni lettura.
+- **Notion is the only data source**: claims, catalogs (Groups/Releases/GOMs) and collection (Albums/Photocards).
+- **Public mode**: `src/client/api.ts` implements the same server endpoints directly in the browser and is compiled into `public/public-data.js`.
+- **Demo**: `public/demo-api.js` exposes `window.KCDemo.request()` with the same interface; no requests to Notion or analytics.
+- **Images**: uploaded to Notion and stored in the `IMG`/`Image` properties; URLs expire after ~1 hour and are regenerated on every read.
 
-## Versioning e CI
+## Versioning and CI
 
-- La versione sta in `package.json`; `/api/health` la legge da lì, mentre `public/index.html` la espone con `meta[name="kc-version"]`.
-- La CI GitHub Actions gira su `main`, `personal/notion-express` e `public/client-app`.
-- I test unit (`pnpm test:unit`) e demo girano sempre (nessun segreto); gli smoke test server girano solo se i secret del Notion di test sono configurati.
+- The version lives in `package.json`; `/api/health` reads it at runtime, while `public/index.html` exposes it with `meta[name="kc-version"]`.
+- GitHub Actions CI runs on `main`, `personal/notion-express` and `public/client-app`.
+- Unit tests (`pnpm test:unit`) and demo tests always run (no secrets); server smoke tests run only when the test Notion secrets are configured.
 
-## Sicurezza
+## Security
 
-- **CSP**: il frontend statico include una `Content-Security-Policy` in `index.html`, `guide.html`, `privacy.html` e `offline.html`. `img-src` consente `'self'`, `data:`, `blob:` e `https:` — così restano visibili sia gli sfondi di default del template editor (`/template/backgrounds/*.jpg`) sia le immagini caricate su Notion.
-- **Header**: in modalità server vengono aggiunti anche `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` e `Permissions-Policy` (`src/security.ts`).
-- **Rate limiting**: login max 10 tentativi / 5 minuti per IP (il contatore si azzera al login riuscito); upload max 30 richieste / minuto.
-- **Upload**: massimo 20 MB; il tipo reale viene verificato dai magic bytes (PNG, JPEG, GIF, WebP, HEIC, AVIF) sia nel client pubblico sia nel server. Il template editor non carica file sul server: gli sfondi di default e le immagini personalizzate locali non sono toccati.
-- **`/uploads`** risponde sempre 404.
-- Su hosting statico il meta CSP copre il contenuto; `frame-ancestors`/HSTS vanno configurati a livello di CDN o reverse proxy.
+- **CSP**: the static frontend includes a `Content-Security-Policy` in `index.html`, `guide.html`, `privacy.html` and `offline.html`. `img-src` allows `'self'`, `data:`, `blob:` and `https:` — so both the template editor's default backgrounds (`/template/backgrounds/*.jpg`) and images uploaded to Notion remain visible.
+- **Headers**: in server mode, `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy` are added too (`src/security.ts`).
+- **Rate limiting**: login max 10 attempts / 5 minutes per IP (the counter resets after a successful login); upload max 30 requests / minute.
+- **Upload**: max 20 MB; the real type is checked from the magic bytes (PNG, JPEG, GIF, WebP, HEIC, AVIF) both in the public client and on the server. The template editor does not upload files to the server: default backgrounds and local custom images are untouched.
+- **`/uploads`** always responds 404.
+- On static hosting the meta CSP covers the content; `frame-ancestors`/HSTS must be configured at the CDN or reverse-proxy level.
 
 ## Deploy
 
-- **Statico (app pubblica)**: `pnpm build`, poi pubblica la cartella `public/` su CDN/hosting statico. La demo `?demo=1` funziona senza backend.
-- **Server**: build e avvio di `dist/index.js` dietro Caddy/HTTPS con unit systemd. Escludi `.env*`, `public/uploads/` e `data/` dal deploy. La route `/uploads` risponde 404.
-- **Dati**: restano su Notion; `data/store.json` contiene solo il nome profilo.
+- **Static (public app)**: `pnpm build`, then publish the `public/` folder to a CDN/static host. The `?demo=1` demo works without a backend.
+- **Server**: build and start `dist/index.js` behind Caddy/HTTPS with a systemd unit. Exclude `.env*`, `public/uploads/` and `data/` from the deploy. The `/uploads` route responds 404.
+- **Data**: stays on Notion; `data/store.json` contains only the profile name.
 
-## Licenza
+## License
 
 [MIT](LICENSE)
